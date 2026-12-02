@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Vibration",
+  "packages": [
+    {
+      "name": "com.riseon.vibration",
+      "path": ".",
+      "namespace": "RiseOn.Vibration"
+    }
+  ]
+}

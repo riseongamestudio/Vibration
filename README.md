@@ -21,7 +21,7 @@ không phụ thuộc package nào khác, chỉ dùng module có sẵn của Unit
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
 | Unity 6000.3 | | Bản đang dùng để phát triển |
-| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau |
+| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Vẽ giới hạn giá trị của từng nhịp trong Inspector |
 | `com.unity.modules.androidjni` 1.0.0 | Tự cài theo `package.json`, có sẵn trong Unity | Gọi `Vibrator` của Android |
 
 Odin không có trên UPM nên phải cài vào project trước. Thiếu Odin thì project báo một
@@ -35,6 +35,7 @@ khai, không phải thêm gì vào project.
 **Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon`
 vào `Packages/manifest.json`, rồi thêm package:
 
+<!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
@@ -49,6 +50,7 @@ vào `Packages/manifest.json`, rồi thêm package:
   }
 }
 ```
+<!-- /riseon:self-install -->
 
 **Git URL**: *Package Manager → + → Add package from git URL*:
 
@@ -86,11 +88,11 @@ Mỗi nền tảng nằm trong một assembly riêng và tự cài vào `Vibrati
 ```csharp
 using RiseOn.Vibration;
 
-Vibration.Play(VibrationLevel.Light);   // mức có sẵn
-Vibration.Play(50);                     // một nhịp 50 ms, hết cỡ
-Vibration.Play(50, 0.6f);               // một nhịp 50 ms, cường độ 0,6
+Vibration.Play(VibrationLevel.Light);   // A ready-made level
+Vibration.Play(50);                     // One 50 ms pulse at full strength
+Vibration.Play(50, 0.6f);               // One 50 ms pulse at 0.6 intensity
 
-// Chuỗi nhịp: 40 ms, nghỉ 100 ms, rồi 60 ms.
+// Two pulses: 40 ms, a 100 ms pause, then 60 ms.
 Vibration.Play(new VibrationPulse(40), new VibrationPulse(60, 1f, delayMs: 100));
 ```
 

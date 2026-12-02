@@ -24,22 +24,23 @@ extern "C" void ROVibrationPlayLevel(int32_t level) {
     [ROImpactGenerator((UIImpactFeedbackStyle)level) impactOccurred];
 }
 
-// Nil on hardware without Core Haptics: iPhones before the iPhone 8, and iPads, which have no haptics at all.
-static CHHapticEngine* ROHapticEngine(void) {
+// Only unsupported hardware may use system taps instead of a pattern.
+static CHHapticEngine* ROHapticEngine(BOOL* unsupported) {
     static CHHapticEngine* engine;
     static BOOL unavailable;
+    *unsupported = unavailable;
     if (engine != nil || unavailable) return engine;
 
     if (!CHHapticEngine.capabilitiesForHardware.supportsHaptics) {
         unavailable = YES;
+        *unsupported = YES;
         return nil;
     }
 
     NSError* error = nil;
     engine = [[CHHapticEngine alloc] initAndReturnError:&error];
     if (engine == nil) {
-        NSLog(@"[ROVibration] Core Haptics engine unavailable: %@", error);
-        unavailable = YES;
+        NSLog(@"[ROVibration] Core Haptics engine not created: %@", error);
         return nil;
     }
 
@@ -71,9 +72,10 @@ static void ROPlayPulsesAsTaps(const ROVibrationPulse* pulses, int32_t count) {
 extern "C" void ROVibrationPlayPattern(const ROVibrationPulse* pulses, int32_t count) {
     if (pulses == NULL || count <= 0) return;
 
-    CHHapticEngine* engine = ROHapticEngine();
+    BOOL unsupported = NO;
+    CHHapticEngine* engine = ROHapticEngine(&unsupported);
     if (engine == nil) {
-        ROPlayPulsesAsTaps(pulses, count);
+        if (unsupported) ROPlayPulsesAsTaps(pulses, count);
         return;
     }
 

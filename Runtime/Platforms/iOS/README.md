@@ -2,50 +2,31 @@
 
 [← RiseOn.Vibration](../../../README.md)
 
-Rung qua UIKit và Core Haptics. C# ở [IOSVibration.cs](IOSVibration.cs), native
-ở [ROVibration.mm](ROVibration.mm).
+## Khi bảo trì plugin
 
-## Vì sao nằm assembly riêng
+Người bảo trì phải giữ khai báo native `__Internal` trong assembly iOS riêng:
+IL2CPP nối các hàm này khi build iOS và WebGL, nên để chung assembly sẽ làm
+nền tảng thiếu plugin native bị lỗi liên kết.
 
-`IOSVibration` gọi sang native bằng `[DllImport("__Internal")]`. Trên iOS và
-WebGL, IL2CPP nối hàm `__Internal` ngay lúc build, nên nếu dòng `extern` nằm ở
-assembly dùng chung thì build nền tảng không có `ROVibration.mm` sẽ báo thiếu
-hàm.
+Người bảo trì phải giữ `[assembly: AlwaysLinkAssembly]` trong
+[AssemblyInfo.cs](AssemblyInfo.cs) để UnityLinker không bỏ bootstrap khi cài
+pack dạng package. Khi build Xcode, kiểm framework CoreHaptics được liên kết
+và plugin [ROVibration.mm](ROVibration.mm) có trong target.
 
-Assembly `RiseOn.Vibration.IOS` chỉ bật cho iOS và Editor: build iOS có nó,
-build nền tảng khác thì không. Editor vẫn biên dịch để bắt lỗi, nhưng lúc chạy
-nó chỉ tự cài vào `Vibration` khi `Application.platform` là iOS.
+## Giới hạn thiết bị và hệ thống
 
-Không assembly nào tham chiếu tới nó, nên [AssemblyInfo.cs](AssemblyInfo.cs)
-khai `[assembly: AlwaysLinkAssembly]`, để UnityLinker không bỏ nó khỏi bản
-build.
+Người thiết kế nhịp cần thử trên iPhone đích: iPhone có Core Haptics giữ được
+thời lượng nhịp; iPhone 7 chỉ phát cú chạm ở đầu mỗi nhịp, không giữ thời lượng.
+iPad và iPhone 6s trở xuống không có phần cứng rung kiểu này.
 
-## Mức có sẵn
+Khi game không rung, người kiểm thử cần kiểm cài đặt *Rung hệ thống*
+(System Haptics) trong Cài đặt → Âm thanh & Cảm ứng và trạng thái thu âm của app.
+Lỗi khởi tạo Core Haptics được ghi kèm `NSError` trong log Xcode; người kiểm
+thử gọi lại pattern sau khi điều kiện lỗi hết để kiểm engine khởi tạo lại.
 
-`VibrationLevel` 0, 1, 2 trùng giá trị với `UIImpactFeedbackStyleLight`,
-`Medium`, `Heavy`, nên số đi thẳng sang `UIImpactFeedbackGenerator`. Đây là cú
-chạm hệ thống đã tinh chỉnh, chạy từ iPhone 7. Mỗi bộ tạo được tạo ở lần dùng
-đầu rồi giữ lại.
+## Kiểm trước phát hành
 
-## Nhịp và chuỗi nhịp
-
-`VibrationPulse` sang native nguyên mảng, không chép: struct chỉ có
-`int, int, float` theo đúng thứ tự của `ROVibrationPulse`. Đổi field của struct
-thì sửa cả hai bên.
-
-- **Có Core Haptics** (iPhone 8 trở lên): mỗi nhịp là một `CHHapticEvent` liên
-  tục, cường độ theo `intensity`, độ sắc cố định 0,5. Engine tự tắt khi rảnh và
-  được bật lại mỗi lần phát. Framework `CoreHaptics` khai trong `.meta` của
-  `ROVibration.mm`, Unity tự thêm vào project Xcode.
-- **Không có Core Haptics** (iPhone 7): mỗi nhịp thành một cú chạm
-  `impactOccurredWithIntensity:` đúng lúc nhịp bắt đầu. Thời lượng không giữ
-  được.
-
-## Khi nào không rung
-
-- iPad và iPhone 6s trở xuống không có phần cứng rung kiểu này.
-- Người chơi tắt *Rung hệ thống* (System Haptics) trong Cài đặt → Âm thanh & Cảm ứng.
-- App đang thu âm.
-
-Code Obj-C++ chưa được biên dịch trên máy Windows; kiểm trên Mac trước khi phát
-hành.
+Người phát hành cần biên dịch Obj-C++ bằng Xcode trên Mac và chạy mẫu ở
+README chính trên iPhone thật. Kiểm riêng thiết bị hỗ trợ Core Haptics và
+thiết bị chỉ có cú chạm hệ thống; kiểm cả lỗi tạo engine rồi lần phát sau
+thành công. Compile C# trên Windows không xác nhận plugin native hay cảm giác rung.

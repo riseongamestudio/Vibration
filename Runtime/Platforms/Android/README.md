@@ -2,81 +2,36 @@
 
 [← RiseOn.Vibration](../../../README.md)
 
-Rung qua `Vibrator` của hệ thống, code ở [AndroidVibration.cs](AndroidVibration.cs).
+## Khi tích hợp package
 
-Code nằm trong assembly `RiseOn.Vibration.Android`, chỉ bật cho Android và
-Editor: build Android có nó, build nền tảng khác thì không. Editor vẫn biên dịch
-để bắt lỗi, nhưng lúc chạy nó chỉ tự cài vào `Vibration` khi
-`Application.platform` là Android.
+Người bảo trì phải giữ `[assembly: AlwaysLinkAssembly]` trong
+[AssemblyInfo.cs](AssemblyInfo.cs). UnityLinker có thể bỏ assembly nền tảng
+không được tham chiếu khi pack cài dạng package, kể cả ở mức stripping Minimal;
+khi đó game gọi `Vibration.Play` nhưng không rung.
 
-Gọi Java qua `AndroidJavaObject` vốn biên dịch được ở mọi nền tảng, nên ở đây
-tách assembly không bắt buộc như bên [iOS](../iOS/README.md). Tách để hai nền
-tảng đối xứng, assembly chính chỉ còn API.
+Khi kiểm bản IL2CPP, người bảo trì kiểm DLL `RiseOn.Vibration.Android` trong
+`Library/Bee/artifacts/Android/ManagedStripped/` và bootstrap `AndroidVibration`
+trong đầu ra C++ để xác nhận mã nền tảng còn trong build.
 
-## Không để linker bỏ assembly
+## Số đo và lựa chọn hiệu ứng
 
-Không assembly nào tham chiếu tới `RiseOn.Vibration.Android`, nên
-[AssemblyInfo.cs](AssemblyInfo.cs) khai `[assembly: AlwaysLinkAssembly]`. Thiếu
-dòng này, UnityLinker bỏ cả assembly khỏi bản build khi pack cài dạng package,
-kể cả ở mức stripping Minimal: hàm cài không chạy và `Vibration.Play` không làm
-gì.
+Người tối ưu game cần tính đến độ trễ dịch vụ rung: số đo trên Samsung A30s
+(Android 11) là 4–60 ms mỗi lần gọi `Vibrator.vibrate`, lần đầu kèm khởi động
+trên 150 ms. Đây là số đo của thiết bị đó, không phải cam kết cho mọi máy;
+gọi dịch vụ này trên main thread sẽ giữ khung hình chờ tương ứng.
 
-## Khởi động
+Người chỉnh cảm giác rung cần thử trên thiết bị đích. Hiệu ứng hệ thống
+`TICK`, `CLICK`, `HEAVY_CLICK` do hãng quyết định thứ tự mạnh nhẹ. Trên Oppo
+CPH2121 (Android 12), `CLICK` chạy 34 ms nhưng không cảm nhận được, còn `TICK`
+thì có; đây là lý do pack chọn nhịp có thời lượng thay cho các hiệu ứng này.
 
-Lúc khởi động, code chỉ đăng ký với `Vibration`. Lần rung đầu tiên mới gọi sang
-Java để lấy `Vibrator`: từ Android 12 (API 31) qua
-`VibratorManager.getDefaultVibrator()`, cũ hơn qua
-`getSystemService("vibrator")`. Máy không có bộ rung (`hasVibrator()` trả
-false) thì từ đó mọi lần gọi đều bỏ qua.
+Số đo cảm giác trên Oppo CPH2121, máy không chỉnh được cường độ: nhịp 20 ms
+gần như không cảm thấy, 30 ms mới rung rất nhẹ. Người thiết kế nhịp cần kiểm
+cả máy không có amplitude control: những máy này chỉ phân biệt thời lượng,
+mọi nhịp có cường độ dương đều rung hết cỡ.
 
-## Luồng riêng
+## Kiểm trên thiết bị
 
-`Vibrator.vibrate` gọi sang dịch vụ rung của hệ thống và chờ nó trả lời. Đo
-trên Samsung A30s (Android 11), mỗi lần gọi mất 4 đến 60 ms, lần đầu kèm phần
-khởi động trên 150 ms. Gọi trên main thread thì khung hình phải chờ chừng ấy.
-
-Vì vậy `Play` trên main thread chỉ đổi nhịp sang dạng sóng (xem dưới), ghi yêu
-cầu vào một chỗ chờ rồi trả về ngay. Mọi lời gọi sang Java, kể cả phần khởi động,
-chạy trên một thread nền riêng tên `RiseOn.Vibration`, tạo lúc rung lần đầu và
-gắn vào JVM bằng `AndroidJNI.AttachCurrentThread`. Riêng `currentActivity` được
-đọc trên main thread trước khi thread chạy.
-
-Chỗ chờ chỉ giữ một yêu cầu: gọi `Play` dồn dập nhanh hơn hệ thống kịp rung thì
-yêu cầu mới thay yêu cầu chưa chạy, vì yêu cầu cũ có rung cũng đã trễ.
-
-## Từ nhịp sang dạng sóng
-
-Mọi kiểu gọi đều thành dạng sóng: mảng `timings` xen kẽ tắt/bật tính bằng mili
-giây, bắt đầu bằng tắt, kèm mảng cường độ từ 1 đến 255 (`intensity × 255`).
-
-- Android 8 (API 26) trở lên: `VibrationEffect.createWaveform(timings, amplitudes, -1)`.
-- Cũ hơn: `vibrate(timings, -1)`, không có cường độ.
-- Nhịp có cường độ 0 hoặc thời lượng 0 được gộp vào khoảng nghỉ.
-
-Máy không chỉnh được cường độ (`hasAmplitudeControl()` trả false) thì đoạn bật
-nào cũng rung hết cỡ, chỉ còn thời lượng tạo khác biệt.
-
-## Mức có sẵn
-
-Ba mức là ba nhịp đơn, dựng sẵn một lần:
-
-| Mức | Thời lượng | Cường độ |
-|---|---|---|
-| `Light` | 40 ms | 0,5 |
-| `Medium` | 55 ms | 0,75 |
-| `Heavy` | 80 ms | 1 |
-
-Không dùng hiệu ứng có sẵn `TICK`, `CLICK`, `HEAVY_CLICK`, vì thứ tự mạnh nhẹ
-của chúng do hãng quyết. Ví dụ trên Oppo CPH2121 (Android 12), `CLICK` chạy
-34 ms mà không cảm nhận được, trong khi `TICK` thì có.
-
-Thời lượng chọn bằng tay trên chính máy đó, loại không chỉnh được cường độ:
-nhịp 20 ms gần như không cảm thấy, 30 ms mới rung rất nhẹ. Nhịp dưới khoảng
-30 ms coi như không rung trên những máy như vậy.
-
-## Quyền
-
-[RiseOnVibration.androidlib](RiseOnVibration.androidlib) chỉ có
-`AndroidManifest.xml` khai quyền `android.permission.VIBRATE`. Đây là quyền
-thường: được cấp lúc cài, không hỏi người chơi. Gradle gộp manifest này vào app
-khi build.
+Người tích hợp cần chạy mẫu ở README chính trên máy thật có bộ rung, kiểm
+ba mức và chuỗi nhịp, rồi kiểm công tắc rung của game. Quyền `VIBRATE` là quyền
+thường, được cấp khi cài; người chơi không nhận hộp thoại xin quyền.

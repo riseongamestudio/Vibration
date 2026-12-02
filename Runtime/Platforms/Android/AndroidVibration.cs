@@ -104,28 +104,28 @@ namespace RiseOn.Vibration.Android {
                 // The effect has been handed to the system; drop our reference to it now rather than at the next GC.
                 (args[0] as IDisposable)?.Dispose();
             }
-        }
 
-        private static bool Setup() {
-            if (canVibrate is { } known) return known;
+            static bool Setup() {
+                if (canVibrate is { } known) return known;
 
-            using var version = new AndroidJavaClass("android.os.Build$VERSION");
-            var sdk = version.GetStatic<int>("SDK_INT");
+                using var version = new AndroidJavaClass("android.os.Build$VERSION");
+                var sdk = version.GetStatic<int>("SDK_INT");
 
-            vibrator   = GetVibrator(sdk);
-            canVibrate = vibrator != null && vibrator.Call<bool>("hasVibrator");
-            if (canVibrate is false) return false;
+                vibrator   = GetVibrator(sdk);
+                canVibrate = vibrator != null && vibrator.Call<bool>("hasVibrator");
+                if (canVibrate is false) return false;
 
-            if (sdk >= 26) effectClass = new AndroidJavaClass("android.os.VibrationEffect");
-            levelArgs = Array.ConvertAll(levelPatterns, pattern => GetVibrateArgs(Waveform.Of(pattern)));
-            return true;
+                if (sdk >= 26) effectClass = new AndroidJavaClass("android.os.VibrationEffect");
+                levelArgs = Array.ConvertAll(levelPatterns, pattern => GetVibrateArgs(Waveform.Of(pattern)));
+                return true;
 
-            static AndroidJavaObject GetVibrator(int sdk) {
-                // The activity is owned by Unity, so it isn't disposed here.
-                if (sdk < 31) return activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                static AndroidJavaObject GetVibrator(int sdk) {
+                    // The activity is owned by Unity, so it isn't disposed here.
+                    if (sdk < 31) return activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
 
-                using var manager = activity.Call<AndroidJavaObject>("getSystemService", "vibrator_manager");
-                return manager.Call<AndroidJavaObject>("getDefaultVibrator");
+                    using var manager = activity.Call<AndroidJavaObject>("getSystemService", "vibrator_manager");
+                    return manager.Call<AndroidJavaObject>("getDefaultVibrator");
+                }
             }
         }
 

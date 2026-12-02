@@ -4,6 +4,37 @@ Mọi thay đổi đáng kể của `com.riseon.vibration` được ghi ở đâ
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
 [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Unreleased]
+
+### Sửa
+
+- Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.
+
+### Đồng bộ chung
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Đổi
+
+- Người dùng API tạo nhịp qua constructor `VibrationPulse` hoặc chỉnh field
+  serialize trong Inspector. Ba getter `DelayMs`, `DurationMs`, `Intensity`
+  chỉ dành cho assembly nền tảng của pack. Khi nâng cấp, game đang đọc các
+  getter này cần giữ các giá trị cấu hình của mình trước khi tạo pulse;
+  tên, kiểu, thứ tự và giá trị field serialize không đổi.
+- Inspector của từng nhịp dùng giới hạn giá trị từ Odin; constructor vẫn
+  clamp thời lượng, khoảng nghỉ và cường độ khi game tạo nhịp bằng code.
+- Người đọc README nền tảng xem số đo thiết bị, giới hạn và các bước kiểm
+  build; mẫu code dùng comment tiếng Anh.
+- Người bảo trì Android đọc helper khởi tạo ngay trong hàm worker sử dụng nó.
+
+### Sửa
+
+- Game có thể phát pattern lại sau lỗi tạo engine Core Haptics: lần phát sau
+  thử tạo engine lại, log giữ nguyên `NSError`. Chỉ thiết bị không hỗ trợ
+  Core Haptics mới chuyển pattern thành cú chạm hệ thống.
+
 ## [2.0.1] - 2026-11-20
 
 ### Đổi
