@@ -46,7 +46,7 @@ vào `Packages/manifest.json`, rồi thêm package:
     }
   ],
   "dependencies": {
-    "com.riseon.vibration": "3.0.0"
+    "com.riseon.vibration": "3.1.0"
   }
 }
 ```
@@ -82,6 +82,8 @@ thời lượng.
 
 Mỗi nền tảng nằm trong một assembly riêng và tự cài vào `Vibration` lúc khởi
 động; assembly chính chỉ có API.
+
+Dev đọc `Vibration.IsSupported` để ẩn điều khiển rung trên desktop/WebGL. Player trên nền tảng không hỗ trợ ghi một lỗi lúc khởi tạo; Play không gọi SDK native. Tester trong Editor tiếp tục chạy game với rung không tác động.
 
 ## Hướng dẫn nhanh
 

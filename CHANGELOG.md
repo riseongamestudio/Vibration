@@ -6,6 +6,13 @@ Mọi thay đổi đáng kể của `com.riseon.vibration` được ghi ở đâ
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-07
+
+### 3.1.0 (đề xuất)
+
+- Người bảo trì giữ `.meta` của tooling ngoài Git theo PackageTemplate; metadata của asset trong package vẫn được theo dõi.
+- Dev đọc `Vibration.IsSupported` trước khi cung cấp điều khiển rung; desktop/WebGL nhận một lỗi lúc khởi tạo và các lệnh Play không gọi native. Editor vẫn cho phép thử game với rung không tác động.
+
 ## [3.0.0] - 2026-12-03
 
 ### Sửa

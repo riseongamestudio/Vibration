@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 namespace RiseOn.Vibration {
     /// <summary>
@@ -9,6 +10,14 @@ namespace RiseOn.Vibration {
     public static class Vibration {
         // Installed at startup by the code of the platform the game runs on; stay null everywhere else.
         private static Action<VibrationLevel>   playLevel;
+
+        /// <summary>Whether the current Player platform supports native vibration. The Editor does not vibrate.</summary>
+        public static bool IsSupported => Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Initialize() {
+            if (!Application.isEditor && !IsSupported) UnityEngine.Debug.LogError("Vibration is unsupported on this platform; Play has no effect. Use Android or iOS for native vibration.");
+        }
         private static Action<VibrationPattern> playPattern;
 
         // Reused by the one-pulse overload; the platforms read it before Play returns and keep nothing.
