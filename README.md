@@ -46,7 +46,7 @@ vào `Packages/manifest.json`, rồi thêm package:
     }
   ],
   "dependencies": {
-    "com.riseon.vibration": "3.1.0"
+    "com.riseon.vibration": "3.1.1"
   }
 }
 ```
