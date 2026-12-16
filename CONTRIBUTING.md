@@ -1,14 +1,14 @@
-# Đóng góp vào Vibration
+# Contributing to Vibration
 
-Tác giả và reviewer đọc [luật RiseOn revision 1](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/CONTRIBUTING.md). Người bảo trì pin launcher, lint và release tại cùng SHA `45feac4f52a3f63e483c3202855e504810ba4ef8`; chỉ cập nhật SHA và digest sau khi review diff tooling.
+Authors and reviewers follow the [RiseOn contribution rules](https://github.com/riseongamestudio/upm/blob/aaf247b2f062e299945a67000425bd593d700074/CONTRIBUTING.md). The launcher, lint workflow and release workflow are pinned to `aaf247b2f062e299945a67000425bd593d700074`. Update the SHA and bundle digest together through the official `update-tooling` command after reviewing the tooling diff.
 
-Tác giả dùng Python 3.11+, gọi `python tools/riseon.py bootstrap`, rồi cài requirements ở đường dẫn lệnh trả về. Launcher kiểm SHA/digest trước khi chạy; người có clone UPM đúng revision có thể dùng `--tooling-root <clone-upm>`. Người tích hợp kiểm bootstrap từ bản chép mới không có cache và kiểm pin có trên remote trước khi nghiệm thu CI.
+Use Python 3.11 or newer. Run `python tools/riseon.py bootstrap`, then install the requirements at the path it reports. The launcher verifies its tooling SHA and bundle digest before delegation. A matching verified UPM checkout can be supplied with the launcher's `--tooling-root` option. Integration acceptance includes a fresh bootstrap without a pre-existing cache and a public tooling-pin check.
 
 ```text
 python tools/riseon.py check --all --worktree --repository riseongamestudio/Vibration
 python tools/riseon.py check --all --ref HEAD --repository riseongamestudio/Vibration
 ```
 
-Tác giả ghi hành vi và migration trong `[Unreleased]`, kiểm link, dependency, bytes C# BOM/CRLF/không newline cuối và giữ GUID hiện có. Reviewer kiểm log Unity không Odin và có Odin Editor/Android/iOS trên [sandbox mới](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/sandbox.md); người sửa UI/native bổ sung ảnh, thao tác hoặc build/thiết bị đúng mục tiêu. Lint không thay các phép kiểm này.
+Record behavior and migration changes under `[Unreleased]`. Check links, dependencies and C# source bytes: UTF-8 BOM, CRLF and no final newline. Preserve existing asset GUIDs. Reviewers inspect actual no-Odin and with-Odin Editor, Android and iOS results from the [sandbox](https://github.com/riseongamestudio/upm/blob/aaf247b2f062e299945a67000425bd593d700074/docs/sandbox.md). UI and native changes require the relevant rendered images, interaction or build/device proof. Static lint does not replace those checks.
 
-Người phát hành làm theo [quy trình release](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/docs/standards/release.md); commit code trước, kiểm closure dependency và dùng dry-run trước thao tác remote được chủ dự án cho phép. Workflow lint chỉ đọc repo, không nhận secret. Archive loại launcher, workflow và cấu hình tooling bằng export-ignore.
+Follow the [release process](https://github.com/riseongamestudio/upm/blob/aaf247b2f062e299945a67000425bd593d700074/docs/standards/release.md): commit the source, verify dependency closure and perform a dry-run before authorized remote operations. Lint reads the repository without publication secrets. The release archive excludes launcher, workflows and tooling configuration through export-ignore; source reconciliation must preserve these files even though they are absent from that archive.
