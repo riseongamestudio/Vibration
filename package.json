@@ -1,10 +1,11 @@
 {
   "name": "com.riseon.vibration",
-  "version": "3.1.2",
+  "version": "4.0.0",
   "displayName": "RiseOn Vibration",
   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns.",
-  "unity": "6000.3",
-  "documentationUrl": "https://github.com/riseongamestudio/Vibration/blob/v3.1.2/README.md",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
+  "documentationUrl": "https://github.com/riseongamestudio/Vibration/blob/v4.0.0/README.md",
   "author": {
     "name": "RiseOn"
   },

@@ -18,7 +18,7 @@ Package `com.riseon.vibration`, namespace `RiseOn.Vibration`. Apart from Odin, t
 
 | Dependency | Installation | Purpose |
 |---|---|---|
-| Unity 6000.3 | Unity Hub | Version used for development |
+| Unity 6000.7.0f1 | Unity Hub | Version used for development |
 | [Odin Inspector](https://odininspector.com) | Install a licensed copy manually from the Asset Store | Draw pulse value limits in the Inspector |
 | `com.unity.modules.androidjni` 1.0.0 | Installed through `package.json`, included in Unity | Call Android's `Vibrator` |
 
@@ -41,7 +41,7 @@ The package declares Android's `VIBRATE` permission and the iOS Core Haptics fra
     }
   ],
   "dependencies": {
-    "com.riseon.vibration": "3.1.2"
+    "com.riseon.vibration": "4.0.0"
   }
 }
 ```

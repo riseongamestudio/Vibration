@@ -4,6 +4,8 @@ All significant changes to `com.riseon.vibration` are recorded here. The format 
 
 ## [Unreleased]
 
+- **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.
+
 ## [3.1.2] - 2026-12-16
 
 ### Changed
