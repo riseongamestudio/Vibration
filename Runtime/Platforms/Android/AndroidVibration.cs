@@ -49,6 +49,9 @@ namespace RiseOn.Vibration.Android {
         }
 
         private static void PlayLevel(VibrationLevel level) {
+            // Match iOS: ignore undefined enum values before they can reach the worker.
+            if ((uint)level >= (uint)levelPatterns.Length) return;
+
             Post((int)level, default);
         }
 

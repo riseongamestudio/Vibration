@@ -2,31 +2,18 @@
 
 [← RiseOn.Vibration](../../../README.md)
 
-## Khi bảo trì plugin
+## Plugin maintenance
 
-Người bảo trì phải giữ khai báo native `__Internal` trong assembly iOS riêng:
-IL2CPP nối các hàm này khi build iOS và WebGL, nên để chung assembly sẽ làm
-nền tảng thiếu plugin native bị lỗi liên kết.
+Keep native `__Internal` declarations in the separate iOS assembly. IL2CPP links these functions for iOS and WebGL; sharing the assembly would cause linker failures on platforms without the native plugin.
 
-Người bảo trì phải giữ `[assembly: AlwaysLinkAssembly]` trong
-[AssemblyInfo.cs](AssemblyInfo.cs) để UnityLinker không bỏ bootstrap khi cài
-pack dạng package. Khi build Xcode, kiểm framework CoreHaptics được liên kết
-và plugin [ROVibration.mm](ROVibration.mm) có trong target.
+Retain `[assembly: AlwaysLinkAssembly]` in [AssemblyInfo.cs](AssemblyInfo.cs) so UnityLinker preserves the bootstrap when installed as a package. In Xcode builds, check that CoreHaptics is linked and [ROVibration.mm](ROVibration.mm) belongs to the target.
 
-## Giới hạn thiết bị và hệ thống
+## Device and system limitations
 
-Người thiết kế nhịp cần thử trên iPhone đích: iPhone có Core Haptics giữ được
-thời lượng nhịp; iPhone 7 chỉ phát cú chạm ở đầu mỗi nhịp, không giữ thời lượng.
-iPad và iPhone 6s trở xuống không có phần cứng rung kiểu này.
+Pattern designers test on the target iPhone. iPhones with Core Haptics preserve pulse duration; iPhone 7 produces one impact at the start of each pulse without preserving duration. iPads and iPhone 6s or earlier lack this vibration hardware.
 
-Khi game không rung, người kiểm thử cần kiểm cài đặt *Rung hệ thống*
-(System Haptics) trong Cài đặt → Âm thanh & Cảm ứng và trạng thái thu âm của app.
-Lỗi khởi tạo Core Haptics được ghi kèm `NSError` trong log Xcode; người kiểm
-thử gọi lại pattern sau khi điều kiện lỗi hết để kiểm engine khởi tạo lại.
+When the game does not vibrate, testers check *System Haptics* in Settings → Sounds & Haptics and whether the app is recording audio. Core Haptics initialization errors retain `NSError` in the Xcode log; play the pattern again after the error condition clears to verify engine recreation.
 
-## Kiểm trước phát hành
+## Before release
 
-Người phát hành cần biên dịch Obj-C++ bằng Xcode trên Mac và chạy mẫu ở
-README chính trên iPhone thật. Kiểm riêng thiết bị hỗ trợ Core Haptics và
-thiết bị chỉ có cú chạm hệ thống; kiểm cả lỗi tạo engine rồi lần phát sau
-thành công. Compile C# trên Windows không xác nhận plugin native hay cảm giác rung.
+Release maintainers compile Obj-C++ with Xcode on Mac and run the main README sample on a physical iPhone. Check Core Haptics devices and devices with system impacts only, including an engine creation failure followed by a successful subsequent play. C# compilation on Windows does not verify the native plugin or vibration feel.
