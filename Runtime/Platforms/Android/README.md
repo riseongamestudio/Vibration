@@ -2,36 +2,20 @@
 
 [← RiseOn.Vibration](../../../README.md)
 
-## Khi tích hợp package
+## Package integration
 
-Người bảo trì phải giữ `[assembly: AlwaysLinkAssembly]` trong
-[AssemblyInfo.cs](AssemblyInfo.cs). UnityLinker có thể bỏ assembly nền tảng
-không được tham chiếu khi pack cài dạng package, kể cả ở mức stripping Minimal;
-khi đó game gọi `Vibration.Play` nhưng không rung.
+Maintainers must retain `[assembly: AlwaysLinkAssembly]` in [AssemblyInfo.cs](AssemblyInfo.cs). UnityLinker can strip an unreferenced platform assembly when installed as a package, even with Minimal stripping; the game would then call `Vibration.Play` without producing vibration.
 
-Khi kiểm bản IL2CPP, người bảo trì kiểm DLL `RiseOn.Vibration.Android` trong
-`Library/Bee/artifacts/Android/ManagedStripped/` và bootstrap `AndroidVibration`
-trong đầu ra C++ để xác nhận mã nền tảng còn trong build.
+For IL2CPP builds, check the `RiseOn.Vibration.Android` DLL under `Library/Bee/artifacts/Android/ManagedStripped/` and the `AndroidVibration` bootstrap in the generated C++ to confirm the platform code remains in the build.
 
-## Số đo và lựa chọn hiệu ứng
+## Measurements and effect selection
 
-Người tối ưu game cần tính đến độ trễ dịch vụ rung: số đo trên Samsung A30s
-(Android 11) là 4–60 ms mỗi lần gọi `Vibrator.vibrate`, lần đầu kèm khởi động
-trên 150 ms. Đây là số đo của thiết bị đó, không phải cam kết cho mọi máy;
-gọi dịch vụ này trên main thread sẽ giữ khung hình chờ tương ứng.
+Game optimization must account for vibration service latency. Measurements on Samsung A30s (Android 11) were 4–60 ms per `Vibrator.vibrate` call, with more than 150 ms including first-call startup. These are measurements for that device, not a guarantee for every device; calling the service on the main thread stalls a frame for that duration.
 
-Người chỉnh cảm giác rung cần thử trên thiết bị đích. Hiệu ứng hệ thống
-`TICK`, `CLICK`, `HEAVY_CLICK` do hãng quyết định thứ tự mạnh nhẹ. Trên Oppo
-CPH2121 (Android 12), `CLICK` chạy 34 ms nhưng không cảm nhận được, còn `TICK`
-thì có; đây là lý do pack chọn nhịp có thời lượng thay cho các hiệu ứng này.
+Tune vibration on the target device. Manufacturers determine the strength ordering of system `TICK`, `CLICK`, and `HEAVY_CLICK` effects. On Oppo CPH2121 (Android 12), `CLICK` ran for 34 ms without a perceptible effect, while `TICK` was perceptible; this is why the package uses timed pulses instead.
 
-Số đo cảm giác trên Oppo CPH2121, máy không chỉnh được cường độ: nhịp 20 ms
-gần như không cảm thấy, 30 ms mới rung rất nhẹ. Người thiết kế nhịp cần kiểm
-cả máy không có amplitude control: những máy này chỉ phân biệt thời lượng,
-mọi nhịp có cường độ dương đều rung hết cỡ.
+On Oppo CPH2121 without amplitude control, a 20 ms pulse was barely perceptible and 30 ms produced a very light vibration. Pattern designers must also test devices without amplitude control: these distinguish only duration, and every pulse with positive intensity runs at full strength.
 
-## Kiểm trên thiết bị
+## Device verification
 
-Người tích hợp cần chạy mẫu ở README chính trên máy thật có bộ rung, kiểm
-ba mức và chuỗi nhịp, rồi kiểm công tắc rung của game. Quyền `VIBRATE` là quyền
-thường, được cấp khi cài; người chơi không nhận hộp thoại xin quyền.
+Integrators run the main README sample on a physical device with vibration hardware, checking all three levels, patterns, and the game's vibration switch. `VIBRATE` is a normal permission granted at installation; players receive no permission dialog.
