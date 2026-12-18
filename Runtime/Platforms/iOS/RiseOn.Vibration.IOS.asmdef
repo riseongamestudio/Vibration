@@ -1,21 +1,21 @@
 {
-    "name": "RiseOn.Vibration.IOS",
-    "rootNamespace": "RiseOn.Vibration.IOS",
-    "references": [
-        "RiseOn.Vibration"
-    ],
-    "includePlatforms": [
-        "Editor",
-        "iOS"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": false,
-    "defineConstraints": [
-        "ODIN_INSPECTOR"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "RiseOn.Vibration.IOS",
+  "rootNamespace": "RiseOn.Vibration.IOS",
+  "references": [
+    "RiseOn.Vibration"
+  ],
+  "includePlatforms": [
+    "Editor",
+    "iOS"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }
