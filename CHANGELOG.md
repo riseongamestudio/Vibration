@@ -62,7 +62,7 @@ All significant changes to `com.riseon.vibration` are recorded here. The format 
 
 ### Changed
 
-- Require Odin Inspector like every RiseOn package: all assemblies compile only with `ODIN_INSPECTOR`; missing Odin produces one error from `RiseOn.Vibration.Requirements`. The package does not call Odin APIs; this shared rule gives all packages the same installation requirements.
+- Require Odin Inspector like every RiseOn package: all assemblies compile only with `ODIN_INSPECTOR_4_1`; missing Odin produces one error from `RiseOn.Vibration.Requirements`. The package does not call Odin APIs; this shared rule gives all packages the same installation requirements.
 - Rename the iOS assembly and namespace to `RiseOn.Vibration.IOS`, and native functions to `ROVibrationPlayLevel` and `ROVibrationPlayPattern`. Update asmdef references to `RiseOn.Vibration.iOS` accordingly.
 
 ## [1.0.1] - 2026-11-09
