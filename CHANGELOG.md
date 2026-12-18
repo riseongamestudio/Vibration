@@ -1,92 +1,78 @@
-# Lịch sử thay đổi
+# Change log
 
-Mọi thay đổi đáng kể của `com.riseon.vibration` được ghi ở đây. Định dạng theo
-[Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
-[Semantic Versioning](https://semver.org/lang/vi/).
+All significant changes to `com.riseon.vibration` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-16
+
+### Changed
+
+- Installation examples target `com.riseon.vibration@3.1.2`; package documentation is now in English. Package ID, namespace, assembly names, public API and serialized fields remain unchanged.
+
+### Fixed
+
+- Android ignores undefined `VibrationLevel` values before queuing work, matching iOS. An invalid cast can no longer replace a pending valid request or reach the worker as an invalid array index or empty waveform.
+
+
 ## [3.1.1] - 2026-12-09
 
-- Dev đọc heading lịch sử của bản đã phát hành không còn nhãn đề xuất.
+- Released version headings no longer carry proposal labels.
 
 ## [3.1.0] - 2026-12-07
 
 ### 3.1.0
 
-- Người bảo trì giữ `.meta` của tooling ngoài Git theo PackageTemplate; metadata của asset trong package vẫn được theo dõi.
-- Dev đọc `Vibration.IsSupported` trước khi cung cấp điều khiển rung; desktop/WebGL nhận một lỗi lúc khởi tạo và các lệnh Play không gọi native. Editor vẫn cho phép thử game với rung không tác động.
+- Maintainers keep tooling `.meta` files outside Git following PackageTemplate; package asset metadata remains tracked.
+- Developers read `Vibration.IsSupported` before offering vibration controls; desktop/WebGL log one initialization error and Play calls do not invoke native APIs. Editor game testing still works without vibration effects.
 
 ## [3.0.0] - 2026-12-03
 
-### Sửa
+### Fixed
 
-- Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.
+- Launcher, lint, and release use the same tooling revision; the validator checks metadata/GUIDs at `.androidlib` plugin roots.
 
-### Đồng bộ chung
+### Shared tooling alignment
 
-- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+- Launcher, checklist, and lint/release workflows share a UPM revision with SHA/digest verification. Developers run `python tools/riseon.py check` as described in CONTRIBUTING; the source repository excludes tooling from package archives.
+- Users can find the source repository in package metadata and install the manifest version shown in README examples. Maintainers check C# bytes in the worktree, Git blobs, and archive before release; versions remain unchanged until the release step.
 
-- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+### Changed
 
-### Đổi
+- API consumers create pulses through the `VibrationPulse` constructor or edit serialized fields in the Inspector. The `DelayMs`, `DurationMs`, and `Intensity` getters are reserved for the package's platform assemblies. Games reading these getters must retain their own configuration values before creating a pulse; serialized field names, types, ordering, and values are unchanged.
+- Each pulse's Inspector uses Odin value limits; the constructor still clamps duration, delay, and intensity for pulses created in code.
+- Platform READMEs describe device measurements, limitations, and build checks; sample comments are in English.
+- The Android initialization helper is a static local function inside its worker caller.
 
-- Người dùng API tạo nhịp qua constructor `VibrationPulse` hoặc chỉnh field
-  serialize trong Inspector. Ba getter `DelayMs`, `DurationMs`, `Intensity`
-  chỉ dành cho assembly nền tảng của pack. Khi nâng cấp, game đang đọc các
-  getter này cần giữ các giá trị cấu hình của mình trước khi tạo pulse;
-  tên, kiểu, thứ tự và giá trị field serialize không đổi.
-- Inspector của từng nhịp dùng giới hạn giá trị từ Odin; constructor vẫn
-  clamp thời lượng, khoảng nghỉ và cường độ khi game tạo nhịp bằng code.
-- Người đọc README nền tảng xem số đo thiết bị, giới hạn và các bước kiểm
-  build; mẫu code dùng comment tiếng Anh.
-- Người bảo trì Android đọc helper khởi tạo ngay trong hàm worker sử dụng nó.
+### Fixed
 
-### Sửa
-
-- Game có thể phát pattern lại sau lỗi tạo engine Core Haptics: lần phát sau
-  thử tạo engine lại, log giữ nguyên `NSError`. Chỉ thiết bị không hỗ trợ
-  Core Haptics mới chuyển pattern thành cú chạm hệ thống.
+- Games can play a pattern again after a Core Haptics engine creation failure: the next call attempts engine creation again and logs retain `NSError`. Only devices without Core Haptics support substitute system impacts for patterns.
 
 ## [2.0.1] - 2026-11-20
 
-### Đổi
+### Changed
 
-- Cần Unity 6000.3, bản đang dùng để phát triển: `package.json` ghi `unity`, nên Package
-  Manager không cài pack vào project Unity cũ hơn.
+- Require Unity 6000.3, the development version. `package.json` declares `unity`, preventing installation in older Unity projects.
 
 ## [2.0.0] - 2026-11-20
 
-### Đổi
+### Changed
 
-- Cần Odin Inspector như mọi pack RiseOn: mọi assembly chỉ compile khi có
-  `ODIN_INSPECTOR`, thiếu Odin thì project báo một lỗi từ
-  `RiseOn.Vibration.Requirements`. Pack không dùng Odin; luật chung để mọi pack
-  cài đặt như nhau.
-- Assembly và namespace iOS đổi thành `RiseOn.Vibration.IOS`, hàm native thành
-  `ROVibrationPlayLevel`, `ROVibrationPlayPattern`. Asmdef nào tham chiếu
-  `RiseOn.Vibration.iOS` thì đổi theo.
+- Require Odin Inspector like every RiseOn package: all assemblies compile only with `ODIN_INSPECTOR_4`; missing Odin produces one error from `RiseOn.Vibration.Requirements`. The package does not call Odin APIs; this shared rule gives all packages the same installation requirements.
+- Rename the iOS assembly and namespace to `RiseOn.Vibration.IOS`, and native functions to `ROVibrationPlayLevel` and `ROVibrationPlayPattern`. Update asmdef references to `RiseOn.Vibration.iOS` accordingly.
 
 ## [1.0.1] - 2026-11-09
 
-### Sửa
+### Fixed
 
-- Android: `Vibration.Play` không còn chặn main thread. Mọi lời gọi sang Java,
-  kể cả lần khởi động, chạy trên một thread nền riêng; `Play` chỉ ghi yêu cầu
-  rồi trả về. Trước đây mỗi lần gọi chờ dịch vụ rung của hệ thống 4 đến 60 ms
-  trên Samsung A30s, lần đầu trên 150 ms. Yêu cầu tới dồn dập thì yêu cầu mới
-  thay yêu cầu chưa kịp chạy.
+- Android `Vibration.Play` no longer blocks the main thread. All Java calls, including initialization, run on a dedicated background thread; `Play` records the request and returns. Previously each call waited 4–60 ms for the vibration service on Samsung A30s, with more than 150 ms on the first call. When requests arrive rapidly, a new request replaces one that has not yet run.
 
 ## [1.0.0] - 2026-09-25
 
-Bản phát hành đầu tiên.
+Initial release.
 
-### Thêm
+### Added
 
-- `Vibration.Play` với các overload: mức có sẵn `VibrationLevel` (`Light`,
-  `Medium`, `Heavy`), một nhịp (thời lượng, cường độ), chuỗi nhịp
-  `VibrationPulse` và `VibrationPattern` serializable. Công tắc
-  `Vibration.Enabled`.
-- Hiện thực cho Android (`Vibrator`, package tự khai quyền `VIBRATE`) và iOS
-  (UIKit cho mức có sẵn, Core Haptics cho nhịp).
-- Giấy phép MIT.
+- `Vibration.Play` overloads for predefined `VibrationLevel` values (`Light`, `Medium`, `Heavy`), a pulse with duration/intensity, `VibrationPulse` sequences, and serializable `VibrationPattern`; the `Vibration.Enabled` switch.
+- Android implementation using `Vibrator`, with the package declaring `VIBRATE`, and iOS implementation using UIKit for predefined levels and Core Haptics for pulses.
+- MIT license.
