@@ -4,6 +4,12 @@ All significant changes to `com.riseon.vibration` are recorded here. The format 
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-19
+
+### Changed
+
+- Target Unity 6000.7 and require the single ODIN_INSPECTOR_4_1 define.
+
 ## [4.0.0] - 2026-12-17
 
 - **Breaking:** Unity 6000.7.0f1 is now the minimum supported Editor version.

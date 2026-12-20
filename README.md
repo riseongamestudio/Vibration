@@ -41,7 +41,7 @@ The package declares Android's `VIBRATE` permission and the iOS Core Haptics fra
     }
   ],
   "dependencies": {
-    "com.riseon.vibration": "4.0.0"
+    "com.riseon.vibration": "4.0.1"
   }
 }
 ```
