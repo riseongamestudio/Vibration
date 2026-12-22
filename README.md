@@ -69,20 +69,29 @@ Developers read `Vibration.IsSupported` to hide vibration controls on desktop/We
 ```csharp
 using RiseOn.Vibration;
 
-Vibration.Play(VibrationLevel.Light);   // A ready-made level
-Vibration.Play(50);                     // One 50 ms pulse at full strength
-Vibration.Play(50, 0.6f);               // One 50 ms pulse at 0.6 intensity
+public sealed class Buzz  {
+    public static void Run() {
+        Vibration.Play(VibrationLevel.Light);   // a ready-made level
+        Vibration.Play(50);                     // one 50 ms pulse at full strength
+        Vibration.Play(50, 0.6f);               // one 50 ms pulse at 0.6 intensity
 
-// Two pulses: 40 ms, a 100 ms pause, then 60 ms.
-Vibration.Play(new VibrationPulse(40), new VibrationPulse(60, 1f, delayMs: 100));
+        // Two pulses: 40 ms, a 100 ms pause, then 60 ms.
+        Vibration.Play(new VibrationPulse(40), new VibrationPulse(60, 1f, delayMs: 100));
+    }
+}
 ```
 
 Create and retain one `VibrationPattern` for repeated use. It is also serializable, so individual pulses can be edited in the Inspector:
 
 ```csharp
-[SerializeField] VibrationPattern hit;
+using RiseOn.Vibration;
+using UnityEngine;
 
-Vibration.Play(hit);
+public sealed class HitFeedback : MonoBehaviour {
+    [SerializeField] private VibrationPattern hit;   // edit it in the Inspector
+
+    public void Hit() => Vibration.Play(hit);
+}
 ```
 
 `Vibration.Enabled` enables or disables all vibrations and defaults to enabled. The package does not persist it: the game reads its own settings at startup and assigns the value. Call every method from the main thread.
