@@ -6,6 +6,7 @@ All significant changes to `com.riseon.vibration` are recorded here. The format 
 
 - A NaN or infinite intensity and an undefined level throw `ArgumentException`.
 - `Vibration.Enabled` returns to true on each Play when the Editor skips the domain reload.
+- The Android library compiles with the game's own SDK version, so a fresh Unity install needs no extra Android platform.
 
 ## [4.0.1] - 2026-12-19
 
