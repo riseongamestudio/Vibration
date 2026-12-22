@@ -5,6 +5,7 @@ All significant changes to `com.riseon.vibration` are recorded here. The format 
 ## [Unreleased]
 
 - A NaN or infinite intensity and an undefined level throw `ArgumentException`.
+- `Vibration.Enabled` returns to true on each Play when the Editor skips the domain reload.
 
 ## [4.0.1] - 2026-12-19
 

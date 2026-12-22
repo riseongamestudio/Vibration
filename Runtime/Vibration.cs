@@ -20,6 +20,10 @@ namespace RiseOn.Vibration {
         }
         private static Action<VibrationPattern> playPattern;
 
+        // Outlives a play session when the Editor skips the domain reload.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() { Enabled = true; }
+
         // Reused by the one-pulse overload; the platforms read it before Play returns and keep nothing.
         private static readonly VibrationPulse[] singlePulse = new VibrationPulse[1];
 
