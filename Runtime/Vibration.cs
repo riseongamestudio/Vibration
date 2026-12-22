@@ -34,6 +34,7 @@ namespace RiseOn.Vibration {
         /// Uses the system's own tap on iOS, so it feels native there.
         /// </summary>
         public static void Play(VibrationLevel level) {
+            if (!System.Enum.IsDefined(typeof(VibrationLevel), level)) throw new ArgumentException($"Undefined level {level}.", nameof(level));
             if (Enabled) playLevel?.Invoke(level);
         }
 

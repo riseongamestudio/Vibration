@@ -28,6 +28,7 @@ namespace RiseOn.Vibration {
 
         /// <summary>A pulse of <paramref name="durationMs"/> at <paramref name="intensity"/>, after a pause of <paramref name="delayMs"/>.</summary>
         public VibrationPulse(int durationMs, float intensity = 1f, int delayMs = 0) {
+            if (!float.IsFinite(intensity)) throw new ArgumentException("Intensity must be finite.", nameof(intensity));
             this.delayMs    = Math.Max(0, delayMs);
             this.durationMs = Math.Max(0, durationMs);
             this.intensity  = Mathf.Clamp01(intensity);
