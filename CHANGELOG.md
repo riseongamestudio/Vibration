@@ -2,7 +2,7 @@
 
 All significant changes to `com.riseon.vibration` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [4.1.0] - 2026-12-23
 
 - A NaN or infinite intensity and an undefined level throw `ArgumentException`.
 - `Vibration.Enabled` returns to true on each Play when the Editor skips the domain reload.
