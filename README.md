@@ -18,27 +18,21 @@ Package `com.riseon.vibration`, namespace `RiseOn.Vibration`. Apart from Odin, t
 
 | Dependency | Installation | Purpose |
 |---|---|---|
-| Unity 6000.7.0f1 | Unity Hub | Version used for development |
-| [Odin Inspector](https://odininspector.com) | Install a licensed copy manually from the Asset Store | Draw pulse value limits in the Inspector |
-| `com.unity.modules.androidjni` 1.0.0 | Installed through `package.json`, included in Unity | Call Android's `Vibrator` |
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Pulse value limits in the Inspector |
+| `com.unity.modules.androidjni` | Automatic, built into Unity | Calls Android's `Vibrator` |
 
-Odin is unavailable on UPM; install it in the project first. Without Odin, the project reports an error from `RiseOn.Vibration.Requirements`.
-
-The package declares Android's `VIBRATE` permission and the iOS Core Haptics framework; integrators need no additional project declarations.
+The package declares the Android `VIBRATE` permission and the iOS Core Haptics framework. The game declares nothing.
 
 ## Installation
 
-**RiseOn registry** (recommended): add the RiseOn registry with scope `com.riseon` to `Packages/manifest.json`, then add the package:
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
-    {
-      "name": "RiseOn",
-      "url": "https://upm.riseongamestudio.com",
-      "scopes": ["com.riseon"]
-    }
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] }
   ],
   "dependencies": {
     "com.riseon.vibration": "4.0.1"
@@ -47,13 +41,9 @@ The package declares Android's `VIBRATE` permission and the iOS Core Haptics fra
 ```
 <!-- /riseon:self-install -->
 
-**Git URL**: *Package Manager → + → Add package from git URL*:
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Vibration.git`.
 
-```text
-https://github.com/riseongamestudio/Vibration.git
-```
-
-**Local directory**: `"com.riseon.vibration": "file:D:/path/to/Vibration"`.
+Local: set the dependency to a `file:` path, `"com.riseon.vibration": "file:D:/path/to/Vibration"`.
 
 ## Overview
 
