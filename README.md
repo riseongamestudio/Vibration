@@ -35,7 +35,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] }
   ],
   "dependencies": {
-    "com.riseon.vibration": "4.1.0"
+    "com.riseon.vibration": "4.1.1"
   }
 }
 ```

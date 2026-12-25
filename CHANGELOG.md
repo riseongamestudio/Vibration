@@ -2,6 +2,10 @@
 
 All significant changes to `com.riseon.vibration` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with [Semantic Versioning](https://semver.org/).
 
+## [4.1.1] - 2026-12-25
+
+- Android: the app no longer asks for the phone state permission and the two storage permissions. The library did not name its Android versions, so the build added them. Only `VIBRATE` stays.
+
 ## [4.1.0] - 2026-12-23
 
 - A NaN or infinite intensity and an undefined level throw `ArgumentException`.

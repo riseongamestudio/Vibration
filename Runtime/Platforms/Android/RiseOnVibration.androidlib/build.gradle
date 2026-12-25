@@ -4,4 +4,9 @@ apply plugin: 'com.android.library'
 android {
     namespace "com.riseon.vibration"
     compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion
+    // Without these the manifest merger takes the library for a very old one and adds the phone and storage permissions.
+    defaultConfig {
+        minSdkVersion 24
+        targetSdkVersion 34
+    }
 }
